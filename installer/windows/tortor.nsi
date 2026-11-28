@@ -1,5 +1,5 @@
 !define APPNAME "TorTor"
-!define APPVERSION "0.2.10"
+!define APPVERSION "0.2.11"
 !define APPPUBLISHER "TorTor"
 ; Each version installs into its own folder. Installing never has to overwrite
 ; a DLL from the previous version, which can be locked and cause NSIS errors.

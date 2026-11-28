@@ -27,7 +27,7 @@ What that means in practice:
   metadata exchange. Piece selection is sequential and some settings are
   placeholders rather than working features.
 - **Security is a work in progress:** see
-  [SECURITY_FINDINGS.md](SECURITY_FINDINGS.md). Several issues have been fixed,
+  [SECURITY_FINDINGS.md](docs/SECURITY_FINDINGS.md). Several issues have been fixed,
   but not all fixes have automated regression tests or independent validation.
 - **No anonymity guarantee:** a proxy or VPN hides your IP from trackers and peers,
   but your proxy/VPN operator can still see your traffic. Read
@@ -43,8 +43,8 @@ client, you are welcome to use TorTor — contributions and forks are encouraged
 
 ### Installer (recommended)
 
-1. Download `TorTor-0.2.10-setup.exe` from the release page.
-2. Run it. It installs into `%LOCALAPPDATA%\TorTor\v0.2.10` — **no administrator rights required**.
+1. Download `TorTor-0.2.11-setup.exe` from the release page.
+2. Run it. It installs into `%LOCALAPPDATA%\TorTor\v0.2.11` — **no administrator rights required**.
    Your torrent list and settings live in `%LOCALAPPDATA%\TorTorData`, outside the install
    folder, so updating (or uninstalling) never deletes your history.
 3. Pick **Update** (recommended — keeps your torrents and settings), **Fresh install**
@@ -59,7 +59,7 @@ client, you are welcome to use TorTor — contributions and forks are encouraged
 
 ### Portable (no installation)
 
-1. Download `TorTor-0.2.10-portable.zip`.
+1. Download `TorTor-0.2.11-portable.zip`.
 2. Extract it anywhere (a USB drive works).
 3. Run `tortor.exe` inside the folder.
 
@@ -121,7 +121,7 @@ TorTor is built around fail-closed networking:
 **Important:** TorTor does not make you anonymous. Your proxy/VPN operator and other
 peers can still see the exit IP. Tor is not suitable for BitTorrent. Because this is
 a learning project, the fail-closed behaviour is still being validated — see
-[SECURITY_FINDINGS.md](SECURITY_FINDINGS.md) before relying on the kill switch. Read
+[SECURITY_FINDINGS.md](docs/SECURITY_FINDINGS.md) before relying on the kill switch. Read
 [What TorTor does and does not protect](docs/PRIVACY_LIMITS.md) for the full picture.
 
 Run **Leak test** in the toolbar for a quick self-check. For a definitive check, use
@@ -162,7 +162,8 @@ ISO images and other freely licensed material.
 - [Privacy limits](docs/PRIVACY_LIMITS.md)
 - [Threat model](docs/THREAT_MODEL.md)
 - [Security policy and vulnerability reporting](docs/SECURITY.md)
-- [Security findings and audit status](SECURITY_FINDINGS.md)
+- [Security findings and audit status](docs/SECURITY_FINDINGS.md)
+- [Roadmap to parity](docs/PARITY_PLAN.md) — phased plan for closing the feature gap, still from scratch
 - [Architecture](docs/ARCHITECTURE.md) and [milestone plan](docs/MILESTONES.md) — these describe the long-term design; not all of it is implemented yet
 - [Building from source](docs/BUILDING.md)
 
