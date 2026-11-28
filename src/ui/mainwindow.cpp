@@ -1,5 +1,6 @@
 #include "ui/mainwindow.hpp"
 
+#include "common/user_data.hpp"
 #include "engine/engine.hpp"
 #include "ui/addtorrentdialog.hpp"
 #include "ui/settingsdialog.hpp"
@@ -208,7 +209,7 @@ void MainWindow::buildUi() {
     table_->verticalHeader()->hide();
 
     // Restore saved column widths / order / sort indicator.
-    QSettings uiSettings(QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation)
+    QSettings uiSettings(tortor::common::userDataDir()
                              + QStringLiteral("/ui.ini"),
                          QSettings::IniFormat);
     torrentSubfolder_ = uiSettings.value(QStringLiteral("torrentSubfolder"), true).toBool();
@@ -321,7 +322,7 @@ QString MainWindow::defaultFolderFor(const QString& category) const {
 }
 
 void MainWindow::persistCategoryDefaults() {
-    QSettings settings(QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation)
+    QSettings settings(tortor::common::userDataDir()
                            + QStringLiteral("/ui.ini"),
                        QSettings::IniFormat);
     QVariantMap map;
@@ -589,7 +590,7 @@ void MainWindow::applyDarkPalette(bool dark) {
 
 void MainWindow::toggleTheme() {
     applyDarkPalette(!darkTheme_);
-    QSettings uiSettings(QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation)
+    QSettings uiSettings(tortor::common::userDataDir()
                              + QStringLiteral("/ui.ini"),
                          QSettings::IniFormat);
     uiSettings.setValue(QStringLiteral("darkTheme"), darkTheme_);
@@ -737,7 +738,7 @@ void MainWindow::trayActivated(QSystemTrayIcon::ActivationReason reason) {
 }
 
 void MainWindow::closeEvent(QCloseEvent* event) {
-    QSettings uiSettings(QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation)
+    QSettings uiSettings(tortor::common::userDataDir()
                              + QStringLiteral("/ui.ini"),
                          QSettings::IniFormat);
     uiSettings.setValue(QStringLiteral("headerState"),

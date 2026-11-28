@@ -1,3 +1,4 @@
+#include "common/user_data.hpp"
 #include "ui/mainwindow.hpp"
 #include "ui/theme.hpp"
 
@@ -55,7 +56,8 @@ int main(int argc, char** argv) {
     QApplication app(argc, argv);
     QCoreApplication::setApplicationName(QStringLiteral("TorTor"));
     QCoreApplication::setOrganizationName(QStringLiteral("TorTor"));
-    QCoreApplication::setApplicationVersion(QStringLiteral("0.2.6"));
+    QCoreApplication::setApplicationVersion(QStringLiteral("0.2.7"));
+    tortor::common::migrateLegacyUserData();
     tortor::ui::theme::apply(app, true); // dark theme is the primary theme
 
     const QStringList requests = torrentArguments(app);

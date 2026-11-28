@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(TorTor VERSION 0.2.6 LANGUAGES CXX)
+project(TorTor VERSION 0.2.7 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -50,6 +50,7 @@ if(TORTOR_BUILD_GUI)
     add_subdirectory(tests/security)
 
     add_executable(tortor WIN32
+        src/common/user_data.cpp
         src/main.cpp
         src/engine/engine.cpp
         src/crypto/win_secret.cpp

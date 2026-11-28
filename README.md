@@ -18,8 +18,10 @@ libtorrent.
 
 ### Installer (recommended)
 
-1. Download `TorTor-0.2.6-setup.exe` from the release page.
+1. Download `TorTor-0.2.7-setup.exe` from the release page.
 2. Run it. It installs into `%LOCALAPPDATA%\TorTor` — **no administrator rights required**.
+   Your torrent list and settings live in `%LOCALAPPDATA%\TorTorData`, outside the install
+   folder, so updating (or uninstalling) never deletes your history.
 3. Choose whether to add a desktop shortcut. `.torrent` files and `magnet:` links are
    automatically associated with TorTor.
 4. Launch TorTor from the Start Menu or desktop.
@@ -29,7 +31,7 @@ libtorrent.
 
 ### Portable (no installation)
 
-1. Download `TorTor-0.2.6-portable.zip`.
+1. Download `TorTor-0.2.7-portable.zip`.
 2. Extract it anywhere (a USB drive works).
 3. Run `tortor.exe` inside the folder.
 
@@ -85,7 +87,7 @@ TorTor is built around fail-closed networking:
 - **Kill switch:** if the proxy cannot be verified, torrents are paused and sockets
   are closed. The status bar always shows the current protection state.
 - **Identity hygiene:** a fresh random peer ID every session; no telemetry.
-- **Local data:** settings and resume data stay in `%LOCALAPPDATA%\TorTor`. Proxy
+- **Local data:** settings and resume data stay in `%LOCALAPPDATA%\TorTorData`. Proxy
   credentials are protected with Windows DPAPI, not stored as plain text.
 
 **Important:** TorTor does not make you anonymous. Your proxy/VPN operator and other

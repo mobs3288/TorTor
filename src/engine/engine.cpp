@@ -2,6 +2,7 @@
 
 #include "bencode/decode.hpp"
 #include "common/result.hpp"
+#include "common/user_data.hpp"
 #include "crypto/sha1.hpp"
 #include "crypto/win_secret.hpp"
 #include "metainfo/path_sanitize.hpp"
@@ -404,7 +405,7 @@ void Engine::shutdown() {
 }
 
 QString stateDir() {
-    return QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
+    return tortor::common::userDataDir();
 }
 
 void Engine::loadState() {
