@@ -1610,7 +1610,7 @@ void Engine::writeBlock(int torrentIndex, int pieceIndex, int offset, const QByt
         QString writeError;
         if (!tortor::storage::writeConfined(torrent.info.savePath, path,
                                             static_cast<qint64>(segment.offsetInFile),
-                                            data.mid(static_cast<int>(segment.offsetInFile),
+                                            data.mid(static_cast<int>(segment.offsetInRange),
                                                      static_cast<int>(segment.length)),
                                             &writeError)) {
             emit message(QStringLiteral("Block write rejected: %1").arg(writeError));

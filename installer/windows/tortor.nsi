@@ -1,5 +1,5 @@
 !define APPNAME "TorTor"
-!define APPVERSION "0.2.4"
+!define APPVERSION "0.2.5"
 !define APPPUBLISHER "TorTor"
 !define INSTALLDIR "$LOCALAPPDATA\TorTor"
 

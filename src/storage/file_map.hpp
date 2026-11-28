@@ -9,7 +9,8 @@ namespace tortor::storage {
 
 struct FileSegment {
     std::size_t fileIndex{0};
-    std::int64_t offsetInFile{0};
+    std::int64_t offsetInFile{0};       // position inside the file
+    std::int64_t offsetInRange{0};      // position inside the requested byte range
     std::int64_t length{0};
 };
 
@@ -31,7 +32,7 @@ inline std::vector<FileSegment> mapRange(const std::vector<std::int64_t>& fileLe
         const std::int64_t withinFile = globalCursor - cursor;
         const std::int64_t chunk = std::min(length - consumed, fileLength - withinFile);
         if (chunk > 0) {
-            segments.push_back({i, withinFile, chunk});
+            segments.push_back({i, withinFile, consumed, chunk});
             consumed += chunk;
         }
         cursor += fileLength;

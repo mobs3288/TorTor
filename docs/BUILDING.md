@@ -39,8 +39,8 @@ powershell -ExecutionPolicy Bypass -File installer\windows\build-all.ps1
 
 or simply double-click `installer\windows\build-all.bat`. This produces:
 
-- `build\package\TorTor-0.2.4-portable.zip`
-- `build\package\TorTor-0.2.4-setup.exe`
+- `build\package\TorTor-0.2.5-portable.zip`
+- `build\package\TorTor-0.2.5-setup.exe`
 
 Both packages include the Qt runtime DLLs collected by `windeployqt`, plus the
 MinGW compiler runtime and the Visual C++ runtime that `windeployqt` leaves out.
