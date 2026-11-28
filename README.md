@@ -18,20 +18,23 @@ libtorrent.
 
 ### Installer (recommended)
 
-1. Download `TorTor-0.2.7-setup.exe` from the release page.
+1. Download `TorTor-0.2.8-setup.exe` from the release page.
 2. Run it. It installs into `%LOCALAPPDATA%\TorTor` — **no administrator rights required**.
    Your torrent list and settings live in `%LOCALAPPDATA%\TorTorData`, outside the install
    folder, so updating (or uninstalling) never deletes your history.
-3. Choose whether to add a desktop shortcut. `.torrent` files and `magnet:` links are
+3. Pick **Update** (recommended — keeps your torrents and settings), **Fresh install**
+   (clears history and settings too), or **Uninstall**. The installer closes any
+   running TorTor first so files cannot be left locked or missing.
+4. Choose whether to add a desktop shortcut. `.torrent` files and `magnet:` links are
    automatically associated with TorTor.
-4. Launch TorTor from the Start Menu or desktop.
+5. Launch TorTor from the Start Menu or desktop.
 
 > The current build is not code-signed, so Windows SmartScreen may show a warning on
 > first run. Verify the published SHA‑256 checksum before proceeding.
 
 ### Portable (no installation)
 
-1. Download `TorTor-0.2.7-portable.zip`.
+1. Download `TorTor-0.2.8-portable.zip`.
 2. Extract it anywhere (a USB drive works).
 3. Run `tortor.exe` inside the folder.
 
