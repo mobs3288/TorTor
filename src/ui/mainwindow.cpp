@@ -398,17 +398,19 @@ void MainWindow::applyFilters() {
     QVector<TorrentInfo> filtered;
     for (const auto& row : allRows_) {
         if (!text.isEmpty() && !row.name.contains(text, Qt::CaseInsensitive)) continue;
+        const bool stopped = row.seedingStopped || row.status == QStringLiteral("Stopped");
+        const bool error = row.status == QStringLiteral("Error") ||
+                           row.status == QStringLiteral("Folder missing") ||
+                           row.status == QStringLiteral("Kill switch tripped") ||
+                           row.status.startsWith(QStringLiteral("Tracker error"));
         const bool matches =
             status == QStringLiteral("All") ||
             (status == QStringLiteral("Downloading") && !row.paused &&
              row.status == QStringLiteral("Downloading")) ||
             (status == QStringLiteral("Seeding") && row.status == QStringLiteral("Seeding")) ||
-            (status == QStringLiteral("Paused") && row.paused) ||
-            (status == QStringLiteral("Stopped") &&
-             (row.status == QStringLiteral("Stopped") || row.seedingStopped)) ||
-            (status == QStringLiteral("Errors") &&
-             (row.status == QStringLiteral("Folder missing") ||
-              row.status.startsWith(QStringLiteral("Tracker error"))));
+            (status == QStringLiteral("Paused") && row.paused && !stopped && !error) ||
+            (status == QStringLiteral("Stopped") && stopped) ||
+            (status == QStringLiteral("Errors") && error);
         if (!matches) continue;
         const QString sidebarText = sidebar_->currentItem() ? sidebar_->currentItem()->text()
                                                            : QStringLiteral("All");
@@ -482,7 +484,14 @@ void MainWindow::onLeakResult(const QString& text) {
 void MainWindow::configureAddDialog(AddTorrentDialog* dialog) {
     dialog->setCategoryDefaults(categoryDefaults_);
     dialog->setDefaultFolder(defaultFolderFor(QStringLiteral("Uncategorized")));
-    connect(dialog, &AddTorrentDialog::addData, engine_, &Engine::addTorrentData);
+    connect(dialog, &AddTorrentDialog::addData, this,
+            [this](const QByteArray& data, const QString& path, const QString& category,
+                   bool paused) {
+        QMetaObject::invokeMethod(engine_, "addTorrentData", Qt::QueuedConnection,
+                                  Q_ARG(QByteArray, data), Q_ARG(QString, path),
+                                  Q_ARG(QString, category), Q_ARG(bool, paused),
+                                  Q_ARG(bool, false));
+    });
     connect(dialog, &AddTorrentDialog::addMagnet, engine_, &Engine::addMagnet);
     connect(dialog, &AddTorrentDialog::setCategoryDefault, this,
             [this](const QString& category, const QString& folder) {

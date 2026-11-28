@@ -380,7 +380,8 @@ void Engine::initialize() {
         }
         addTorrentData(raw, root,
                        map.value(QStringLiteral("category")).toString(),
-                       map.value(QStringLiteral("paused")).toBool());
+                       map.value(QStringLiteral("paused")).toBool(),
+                       map.value(QStringLiteral("seedingStopped")).toBool());
     }
 
     timer_.start();
@@ -469,6 +470,7 @@ void Engine::saveState() {
                                               ? torrent.info.savePath : torrent.rootPath);
         row.insert(QStringLiteral("category"), torrent.info.category);
         row.insert(QStringLiteral("paused"), torrent.info.paused);
+        row.insert(QStringLiteral("seedingStopped"), torrent.info.seedingStopped);
         row.insert(QStringLiteral("uploaded"), QString::number(torrent.uploaded));
         rows.append(row);
     }
@@ -515,7 +517,7 @@ void Engine::publish() {
 }
 
 void Engine::addTorrentData(const QByteArray& data, const QString& savePath,
-                            const QString& category, bool startPaused) {
+                            const QString& category, bool startPaused, bool stopped) {
     Limits limits;
     auto parsed = tortor::metainfo::parse(toSpan(data), limits);
     if (!parsed.ok()) {
@@ -552,8 +554,11 @@ void Engine::addTorrentData(const QByteArray& data, const QString& savePath,
     }
     runtime.info.savePath = effectivePath;
     runtime.info.category = category;
-    runtime.info.paused = startPaused;
-    runtime.info.status = startPaused ? QStringLiteral("Paused") : QStringLiteral("Downloading");
+    runtime.info.paused = startPaused || stopped;
+    runtime.info.seedingStopped = stopped;
+    runtime.info.status = stopped ? QStringLiteral("Stopped")
+                                  : (startPaused ? QStringLiteral("Paused")
+                                                 : QStringLiteral("Downloading"));
     runtime.filePriorities.fill(1, runtime.meta.files.size());
     runtime.have.fill(false, runtime.meta.pieceHashes.size());
     for (const auto& tracker : runtime.meta.trackers) {
@@ -673,9 +678,15 @@ void Engine::setPaused(const QString& id, bool paused) {
     for (auto& torrent : d->torrents) {
         if (torrent.info.id != id) continue;
         torrent.info.paused = paused;
-        torrent.info.status = paused ? QStringLiteral("Paused")
-                                     : (torrent.info.downloaded >= torrent.info.size
-                                            ? QStringLiteral("Seeding") : QStringLiteral("Downloading"));
+        if (!paused) {
+            torrent.info.seedingStopped = false;
+            torrent.info.status = torrent.info.downloaded >= torrent.info.size
+                                      ? QStringLiteral("Seeding") : QStringLiteral("Downloading");
+        } else if (torrent.info.seedingStopped) {
+            torrent.info.status = QStringLiteral("Stopped");
+        } else {
+            torrent.info.status = QStringLiteral("Paused");
+        }
         if (paused) {
             // Drop peer slots entirely; stale entries would block reconnects.
             for (auto& peer : d->peers) {
@@ -697,6 +708,7 @@ void Engine::forceStart(const QString& id) {
     for (auto& torrent : d->torrents) {
         if (torrent.info.id != id) continue;
         torrent.info.paused = false;
+        torrent.info.seedingStopped = false;
         torrent.info.forceStarted = true;
         torrent.info.status = QStringLiteral("Force started");
     }
@@ -736,6 +748,7 @@ void Engine::recheck(const QString& id) {
         torrent.receivedBlocks.clear();
         torrent.downSamples.clear();
         torrent.info.downloaded = 0;
+        torrent.info.seedingStopped = false;
         torrent.info.status = QStringLiteral("Rechecking");
         emit message(QStringLiteral("Recheck started for %1").arg(torrent.info.name));
     }

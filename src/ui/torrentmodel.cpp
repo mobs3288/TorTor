@@ -1,6 +1,7 @@
 #include "ui/torrentmodel.hpp"
 
 #include <QApplication>
+#include <QColor>
 #include <QFontMetrics>
 #include <QPainter>
 #include <QPalette>
@@ -21,6 +22,40 @@ QString formatSpeed(double bytesPerSecond) {
     if (bytesPerSecond < 1024 * 1024)
         return QStringLiteral("%1 KiB/s").arg(bytesPerSecond / 1024.0, 0, 'f', 1);
     return QStringLiteral("%1 MiB/s").arg(bytesPerSecond / (1024.0 * 1024.0), 0, 'f', 2);
+}
+
+bool isErrorStatus(const QString& status) {
+    return status == QStringLiteral("Error") ||
+           status == QStringLiteral("Folder missing") ||
+           status == QStringLiteral("Kill switch tripped") ||
+           status.startsWith(QStringLiteral("Tracker error"));
+}
+
+// A stopped torrent is paused too, so "Paused" must not hide its real status.
+QString statusLabel(const TorrentInfo& row) {
+    if (isErrorStatus(row.status)) return row.status;
+    if (row.status == QStringLiteral("Stopped") || row.seedingStopped) {
+        return QStringLiteral("Stopped");
+    }
+    if (row.paused) return QStringLiteral("Paused");
+    return row.status;
+}
+
+// Mid-tone colors stay readable in both the light and dark themes.
+QColor statusColor(const QString& label) {
+    if (isErrorStatus(label)) return QColor(232, 96, 96);                 // error - red
+    if (label == QStringLiteral("Stopped")) return QColor(155, 163, 175); // stopped - grey
+    if (label == QStringLiteral("Paused")) return QColor(205, 170, 95);   // paused - amber
+    if (label == QStringLiteral("Downloading") ||
+        label == QStringLiteral("Fetching metadata")) {
+        return QColor(95, 170, 235);                                     // active - blue
+    }
+    if (label == QStringLiteral("Seeding") || label == QStringLiteral("Done")) {
+        return QColor(70, 195, 125);                                     // complete - green
+    }
+    if (label == QStringLiteral("Force started")) return QColor(110, 200, 225); // cyan
+    if (label == QStringLiteral("Rechecking")) return QColor(230, 155, 80);     // orange
+    return {};
 }
 } // namespace
 
@@ -44,7 +79,7 @@ QVariant TorrentModel::data(const QModelIndex& index, int role) const {
                 ? 100.0 : qMin(99.9, row.progress * 100.0);
             return QStringLiteral("%1%").arg(percent, 0, 'f', 1);
         }
-        case Status: return row.paused ? QStringLiteral("Paused") : row.status;
+        case Status: return statusLabel(row);
         case Down: return formatSpeed(row.downSpeed);
         case Up: return formatSpeed(row.upSpeed);
         case Peers: return row.peers;
@@ -56,21 +91,13 @@ QVariant TorrentModel::data(const QModelIndex& index, int role) const {
     }
     if (role == Qt::UserRole && index.column() == Done) return row.progress;
     if (role == Qt::TextAlignmentRole && index.column() != Name) return Qt::AlignRight;
-    const bool completed = row.progress >= 0.9999 ||
-                           row.status == QStringLiteral("Seeding") ||
-                           row.status == QStringLiteral("Done");
+    const QString label = statusLabel(row);
     if (role == Qt::ForegroundRole) {
-        if (row.status == QStringLiteral("Folder missing") ||
-            row.status.startsWith(QStringLiteral("Tracker error")) ||
-            row.status == QStringLiteral("Error")) {
-            return QColor(220, 80, 80);
-        }
-        if (completed) {
-            return QColor(30, 130, 70);
-        }
+        const QColor color = statusColor(label);
+        if (color.isValid()) return color;
     }
-    if (role == Qt::BackgroundRole && completed) {
-        return QColor(220, 245, 225);
+    if (role == Qt::BackgroundRole && isErrorStatus(label)) {
+        return QColor(232, 96, 96, 28);
     }
     return {};
 }

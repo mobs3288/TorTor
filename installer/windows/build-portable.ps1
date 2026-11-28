@@ -5,7 +5,7 @@ $qtBin = "C:\msys64\mingw64\bin"
 $env:PATH = "$qtBin;$env:PATH"
 
 $stage = Join-Path $root "build\package\portable\TorTor"
-$zip = Join-Path $root "build\package\TorTor-0.2.1-portable.zip"
+$zip = Join-Path $root "build\package\TorTor-0.2.2-portable.zip"
 $exe = Join-Path $root "build\gui\tortor.exe"
 
 if (-not (Test-Path $exe)) { throw "Build the GUI first: cmake --build build\gui" }
@@ -22,6 +22,7 @@ Copy-Item -Recurse (Join-Path $root "docs") (Join-Path $stage "docs")
 & (Join-Path $qtBin "windeployqt.exe") --no-translations --no-system-d3d-compiler `
     --no-opengl-sw (Join-Path $stage "tortor.exe") | Out-Null
 & (Join-Path $PSScriptRoot "deploy-runtime.ps1") -Stage $stage -QtBin $qtBin
+& (Join-Path $PSScriptRoot "sign.ps1") -Path (Join-Path $stage "tortor.exe")
 
 New-Item -ItemType Directory -Path (Split-Path $zip -Parent) -Force | Out-Null
 Remove-Item -Force $zip -ErrorAction SilentlyContinue

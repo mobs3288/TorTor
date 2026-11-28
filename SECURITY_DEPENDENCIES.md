@@ -26,7 +26,7 @@ Not used: vcpkg, Conan, OpenSSL directly, libtorrent, spdlog, SQLite, GoogleTest
 
 ## 3. Packaging / supply-chain observations
 
-1. **Unsigned installer.** `TorTor-0.2.1-setup.exe` is produced by NSIS without Authenticode signing. Users will see SmartScreen warnings, and the binary cannot be verified. This must be addressed before public release.
+1. **Signing is configured but not active by default.** `sign.ps1` signs the bundled executable and the NSIS installer when `TORTOR_SIGN_PFX` is provided (with the password and timestamp URL kept in CI secrets). Builds without a certificate remain unsigned and trigger SmartScreen warnings, as with `TorTor-0.2.1`. A signing certificate must be supplied before public distribution.
 2. **No SBOM / pinned hashes.** MSYS2 and winget packages are not pinned by hash in the repo. A compromised package mirror or update could inject code into builds. Add a lockfile/manifest with package versions and SHA‑256 hashes in CI.
 3. **DLL search order.** Both the portable zip and the installer place Qt DLLs next to `tortor.exe`. Windows loads from the application directory first. The installer default directory is `%LOCALAPPDATA%\TorTor`, which is writable by the user (and by any process running as that user). A same-privilege local attacker could replace a DLL — a local persistence technique, not a remote privilege escalation. Consider per-machine install with ACLs, or code signing + DLL verification.
 4. **Installer registry writes.** Per-user `.torrent` and `magnet` handlers are registered under `HKCU\Software\Classes`. This is expected behavior but should be clearly surfaced during install and cleanly removed by the uninstaller.

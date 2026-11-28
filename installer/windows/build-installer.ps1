@@ -24,6 +24,7 @@ Copy-Item -Recurse (Join-Path $root "docs") (Join-Path $stage "docs")
 & (Join-Path $qtBin "windeployqt.exe") --no-translations --no-system-d3d-compiler `
     --no-opengl-sw (Join-Path $stage "tortor.exe") | Out-Null
 & (Join-Path $PSScriptRoot "deploy-runtime.ps1") -Stage $stage -QtBin $qtBin
+& (Join-Path $PSScriptRoot "sign.ps1") -Path (Join-Path $stage "tortor.exe")
 
 Copy-Item (Join-Path $PSScriptRoot "tortor.nsi") $work
 Copy-Item (Join-Path $root "assets\tortor.ico") $work
@@ -33,6 +34,7 @@ try {
 } finally {
     Pop-Location
 }
-$installer = Join-Path $work "TorTor-0.2.1-setup.exe"
-Copy-Item $installer (Join-Path $root "build\package\TorTor-0.2.1-setup.exe") -Force
-Write-Output "Installer: $(Join-Path $root 'build\\package\\TorTor-0.2.1-setup.exe')"
+$installer = Join-Path $work "TorTor-0.2.2-setup.exe"
+& (Join-Path $PSScriptRoot "sign.ps1") -Path $installer
+Copy-Item $installer (Join-Path $root "build\package\TorTor-0.2.2-setup.exe") -Force
+Write-Output "Installer: $(Join-Path $root 'build\\package\\TorTor-0.2.2-setup.exe')"

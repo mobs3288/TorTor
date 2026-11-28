@@ -13,7 +13,7 @@ their own licenses.
 | CMake | 4.4.4 | BSD 3-Clause | Build system only. |
 | Ninja | current | Apache 2.0 | Build backend only. |
 | NSIS | 3.13 | zlib/libpng license | Builds the Windows installer; its license applies to generated installer stub code. |
-| Authenticode signing | not included | — | Release builds should sign binaries; unsigned dev builds are provided here. |
+| Authenticode signing | tooling included, certificate not bundled | — | `sign.ps1` signs release binaries when a certificate is supplied via CI secrets; unsigned builds are provided here. |
 
 No third-party BitTorrent library is used: the bencode parser, SHA‑1/SHA‑256, peer
 wire protocol, tracker clients, and filesystem containment code are implemented in

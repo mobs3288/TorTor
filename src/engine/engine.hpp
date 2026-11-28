@@ -30,7 +30,7 @@ public:
 public slots:
     void initialize();
     void addTorrentData(const QByteArray& data, const QString& savePath,
-                        const QString& category, bool startPaused);
+                        const QString& category, bool startPaused, bool stopped = false);
     void addMagnet(const QString& magnet, const QString& savePath,
                    const QString& category, bool startPaused);
     void addDemoTorrent(const QString& name, const QString& savePath);
