@@ -5,6 +5,7 @@ add_executable(tortor_unit_tests
     unit/bencode_test.cpp
     unit/path_sanitize_test.cpp
     unit/torrent_meta_test.cpp
+    unit/file_map_test.cpp
 )
 target_link_libraries(tortor_unit_tests PRIVATE tortor_core)
 target_include_directories(tortor_unit_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")

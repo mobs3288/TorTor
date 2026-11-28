@@ -8,6 +8,7 @@
 #include "metainfo/torrent_meta.hpp"
 #include "net/identity.hpp"
 #include "net/policy.hpp"
+#include "storage/file_map.hpp"
 #include "storage/safe_file.hpp"
 
 #include <QDateTime>
@@ -36,9 +37,11 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdint>
 #include <functional>
 #include <limits>
 #include <utility>
+#include <vector>
 
 namespace {
 
@@ -1527,31 +1530,27 @@ QByteArray Engine::readBlock(int torrentIndex, int pieceIndex, int offset, int l
     if (torrentIndex < 0 || torrentIndex >= d->torrents.size() || length <= 0) return result;
     const auto& torrent = d->torrents[torrentIndex];
     const qint64 globalOffset = static_cast<qint64>(pieceIndex) * torrent.meta.pieceLength + offset;
-    qint64 cursor = 0;
-    qint64 remaining = length;
+    std::vector<std::int64_t> lengths;
+    lengths.reserve(torrent.meta.files.size());
     for (const auto& file : torrent.meta.files) {
-        if (remaining <= 0) break;
-        if (cursor + static_cast<qint64>(file.length) <= globalOffset) {
-            cursor += file.length;
-            continue;
-        }
+        lengths.push_back(static_cast<std::int64_t>(file.length));
+    }
+
+    for (const auto& segment : tortor::storage::mapRange(lengths, globalOffset, length)) {
+        const auto& file = torrent.meta.files[segment.fileIndex];
         QString path = torrent.info.savePath;
         for (const auto& part : file.path) {
             path = QDir(path).filePath(QString::fromStdString(part));
         }
-        const qint64 withinFile = globalOffset - cursor;
-        const int chunk = static_cast<int>(qMin<qint64>(remaining,
-            static_cast<qint64>(file.length) - withinFile));
-        if (chunk <= 0) break;
         QByteArray part;
         QString error;
-        if (!tortor::storage::readConfined(torrent.info.savePath, path, withinFile,
-                                           chunk, &part, &error)) {
+        if (!tortor::storage::readConfined(torrent.info.savePath, path,
+                                           static_cast<qint64>(segment.offsetInFile),
+                                           static_cast<qint64>(segment.length), &part, &error) ||
+            part.size() != segment.length) {
             return {};
         }
         result.append(part);
-        remaining -= part.size();
-        cursor += file.length;
     }
     return result;
 }
@@ -1596,28 +1595,26 @@ void Engine::writeBlock(int torrentIndex, int pieceIndex, int offset, const QByt
     if (torrentIndex < 0 || torrentIndex >= d->torrents.size()) return;
     const auto& torrent = d->torrents[torrentIndex];
     const qint64 globalOffset = static_cast<qint64>(pieceIndex) * torrent.meta.pieceLength + offset;
-    qint64 cursor = 0;
-    qint64 dataOffset = 0;
+    std::vector<std::int64_t> lengths;
+    lengths.reserve(torrent.meta.files.size());
     for (const auto& file : torrent.meta.files) {
-        if (cursor + static_cast<qint64>(file.length) <= globalOffset) {
-            cursor += file.length;
-            continue;
-        }
+        lengths.push_back(static_cast<std::int64_t>(file.length));
+    }
+
+    for (const auto& segment : tortor::storage::mapRange(lengths, globalOffset, data.size())) {
+        const auto& file = torrent.meta.files[segment.fileIndex];
         QString path = torrent.info.savePath;
         for (const auto& part : file.path) {
             path = QDir(path).filePath(QString::fromStdString(part));
         }
-        const qint64 withinFile = globalOffset - cursor;
         QString writeError;
-        if (!tortor::storage::writeConfined(torrent.info.savePath, path, withinFile,
-                                            data.mid(static_cast<int>(dataOffset)),
+        if (!tortor::storage::writeConfined(torrent.info.savePath, path,
+                                            static_cast<qint64>(segment.offsetInFile),
+                                            data.mid(static_cast<int>(segment.offsetInFile),
+                                                     static_cast<int>(segment.length)),
                                             &writeError)) {
             emit message(QStringLiteral("Block write rejected: %1").arg(writeError));
         }
-        const qint64 leftInFile = static_cast<qint64>(file.length) - (globalOffset - cursor);
-        dataOffset += qMin<qint64>(data.size() - dataOffset, leftInFile);
-        cursor += file.length;
-        if (dataOffset >= data.size()) break;
     }
 }
 

@@ -55,7 +55,7 @@ int main(int argc, char** argv) {
     QApplication app(argc, argv);
     QCoreApplication::setApplicationName(QStringLiteral("TorTor"));
     QCoreApplication::setOrganizationName(QStringLiteral("TorTor"));
-    QCoreApplication::setApplicationVersion(QStringLiteral("0.2.3"));
+    QCoreApplication::setApplicationVersion(QStringLiteral("0.2.4"));
     tortor::ui::theme::apply(app, true); // dark theme is the primary theme
 
     const QStringList requests = torrentArguments(app);
