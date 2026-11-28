@@ -18,7 +18,7 @@ libtorrent.
 
 ### Installer (recommended)
 
-1. Download `TorTor-0.2.0-setup.exe` from the release page.
+1. Download `TorTor-0.2.1-setup.exe` from the release page.
 2. Run it. It installs into `%LOCALAPPDATA%\TorTor` — **no administrator rights required**.
 3. Choose whether to add a desktop shortcut. `.torrent` files and `magnet:` links are
    automatically associated with TorTor.
@@ -29,7 +29,7 @@ libtorrent.
 
 ### Portable (no installation)
 
-1. Download `TorTor-0.2.0-portable.zip`.
+1. Download `TorTor-0.2.1-portable.zip`.
 2. Extract it anywhere (a USB drive works).
 3. Run `tortor.exe` inside the folder.
 
