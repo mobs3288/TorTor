@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="/">
+    <file alias="tortor-emblem.png">../../assets/tortor-emblem.png</file>
+  </qresource>
+</RCC>
