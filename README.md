@@ -4,7 +4,7 @@
 
 <h1 align="center">TorTor</h1>
 
-<p align="center"><strong>A private, focused BitTorrent client for Windows.</strong></p>
+<p align="center"><strong>A small, open-source BitTorrent client for Windows, built from scratch for learning.</strong></p>
 
 TorTor downloads and shares torrents while keeping your network activity inside
 one connection you control: a SOCKS5 proxy or your normal connection. There is no
@@ -12,14 +12,39 @@ analytics, no advertising, no update pings, and no automatic opening of download
 files. The BitTorrent protocol is implemented from scratch — TorTor does not use
 libtorrent.
 
+## About this project
+
+TorTor is a **learning and experimentation project**, written literally from
+scratch in C++/Qt — not a fork of any other client and not based on libtorrent.
+It is open source (MIT) and free to use, modify, and share, including in your own
+forks. It was built to explore the BitTorrent protocol and privacy-focused
+networking. It is **not a finished product** and not a drop-in replacement for
+mature clients such as qBittorrent.
+
+What that means in practice:
+
+- **Incomplete by design:** no DHT, PEX, LSD, uTP, MSE/PE, web seeds, or magnet
+  metadata exchange. Piece selection is sequential and some settings are
+  placeholders rather than working features.
+- **Security is a work in progress:** see
+  [SECURITY_FINDINGS.md](SECURITY_FINDINGS.md). Several issues have been fixed,
+  but not all fixes have automated regression tests or independent validation.
+- **No anonymity guarantee:** a proxy or VPN hides your IP from trackers and peers,
+  but your proxy/VPN operator can still see your traffic. Read
+  [What TorTor does and does not protect](docs/PRIVACY_LIMITS.md).
+
+If you just want to download torrents safely, use a mature, actively maintained
+client. If you want to read, learn from, or experiment with a small from-scratch
+client, you are welcome to use TorTor — contributions and forks are encouraged.
+
 ---
 
 ## Install on Windows
 
 ### Installer (recommended)
 
-1. Download `TorTor-0.2.9-setup.exe` from the release page.
-2. Run it. It installs into `%LOCALAPPDATA%\TorTor\v0.2.9` — **no administrator rights required**.
+1. Download `TorTor-0.2.10-setup.exe` from the release page.
+2. Run it. It installs into `%LOCALAPPDATA%\TorTor\v0.2.10` — **no administrator rights required**.
    Your torrent list and settings live in `%LOCALAPPDATA%\TorTorData`, outside the install
    folder, so updating (or uninstalling) never deletes your history.
 3. Pick **Update** (recommended — keeps your torrents and settings), **Fresh install**
@@ -34,7 +59,7 @@ libtorrent.
 
 ### Portable (no installation)
 
-1. Download `TorTor-0.2.9-portable.zip`.
+1. Download `TorTor-0.2.10-portable.zip`.
 2. Extract it anywhere (a USB drive works).
 3. Run `tortor.exe` inside the folder.
 
@@ -94,8 +119,10 @@ TorTor is built around fail-closed networking:
   credentials are protected with Windows DPAPI, not stored as plain text.
 
 **Important:** TorTor does not make you anonymous. Your proxy/VPN operator and other
-peers can still see the exit IP. Tor is not suitable for BitTorrent. Read
-[What TorTor does and does not protect](docs/PRIVACY_LIMITS.md) before relying on it.
+peers can still see the exit IP. Tor is not suitable for BitTorrent. Because this is
+a learning project, the fail-closed behaviour is still being validated — see
+[SECURITY_FINDINGS.md](SECURITY_FINDINGS.md) before relying on the kill switch. Read
+[What TorTor does and does not protect](docs/PRIVACY_LIMITS.md) for the full picture.
 
 Run **Leak test** in the toolbar for a quick self-check. For a definitive check, use
 a packet capture while a torrent is active.
@@ -135,9 +162,13 @@ ISO images and other freely licensed material.
 - [Privacy limits](docs/PRIVACY_LIMITS.md)
 - [Threat model](docs/THREAT_MODEL.md)
 - [Security policy and vulnerability reporting](docs/SECURITY.md)
+- [Security findings and audit status](SECURITY_FINDINGS.md)
+- [Architecture](docs/ARCHITECTURE.md) and [milestone plan](docs/MILESTONES.md) — these describe the long-term design; not all of it is implemented yet
 - [Building from source](docs/BUILDING.md)
 
 ## License
 
-TorTor is licensed under the **MIT License** — see [LICENSE](LICENSE). Qt and other
-components carry their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+TorTor is licensed under the **MIT License** — see [LICENSE](LICENSE). You are free
+to use it, study it, modify it, and redistribute it, including in your own forks.
+Qt and other components carry their own licenses; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

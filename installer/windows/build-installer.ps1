@@ -34,7 +34,7 @@ try {
 } finally {
     Pop-Location
 }
-$installer = Join-Path $work "TorTor-0.2.9-setup.exe"
+$installer = Join-Path $work "TorTor-0.2.10-setup.exe"
 & (Join-Path $PSScriptRoot "sign.ps1") -Path $installer
-Copy-Item $installer (Join-Path $root "build\package\TorTor-0.2.9-setup.exe") -Force
-Write-Output "Installer: $(Join-Path $root 'build\\package\\TorTor-0.2.9-setup.exe')"
+Copy-Item $installer (Join-Path $root "build\package\TorTor-0.2.10-setup.exe") -Force
+Write-Output "Installer: $(Join-Path $root 'build\\package\\TorTor-0.2.10-setup.exe')"
