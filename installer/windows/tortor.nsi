@@ -1,7 +1,9 @@
 !define APPNAME "TorTor"
-!define APPVERSION "0.2.8"
+!define APPVERSION "0.2.9"
 !define APPPUBLISHER "TorTor"
-!define INSTALLDIR "$LOCALAPPDATA\TorTor"
+; Each version installs into its own folder. Installing never has to overwrite
+; a DLL from the previous version, which can be locked and cause NSIS errors.
+!define INSTALLDIR "$LOCALAPPDATA\TorTor\v${APPVERSION}"
 
 Name "${APPNAME} ${APPVERSION}"
 OutFile "TorTor-${APPVERSION}-setup.exe"
@@ -68,12 +70,10 @@ Section "Install"
     ExecWait '"$SYSDIR\taskkill.exe" /F /IM tortor.exe /T' $0
 
     ${If} $Choice == "uninstall"
-        IfFileExists "$INSTDIR\Uninstall.exe" 0 noUninstaller
-        ExecWait '"$INSTDIR\Uninstall.exe" /S'
-        noUninstaller:
-        IfFileExists "$INSTDIR\tortor.exe" 0 doneUninstall
-        RMDir /r "$INSTDIR"
-        doneUninstall:
+        IfFileExists "$LOCALAPPDATA\TorTor\Uninstall.exe" 0 noOldUninstaller
+        ExecWait '"$LOCALAPPDATA\TorTor\Uninstall.exe" /S'
+        noOldUninstaller:
+        RMDir /r "$LOCALAPPDATA\TorTor"
         Quit
     ${EndIf}
 
@@ -81,6 +81,10 @@ Section "Install"
         ; User data lives outside the install folder so updates preserve it.
         RMDir /r "$LOCALAPPDATA\TorTorData"
     ${EndIf}
+
+    ; Clear previous program files instead of overwriting them. Locked DLLs
+    ; were the cause of the "Error opening file for writing" dialog.
+    RMDir /r "$LOCALAPPDATA\TorTor"
 
     SetOutPath "$INSTDIR"
     File /r "stage\*.*"

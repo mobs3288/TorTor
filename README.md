@@ -18,8 +18,8 @@ libtorrent.
 
 ### Installer (recommended)
 
-1. Download `TorTor-0.2.8-setup.exe` from the release page.
-2. Run it. It installs into `%LOCALAPPDATA%\TorTor` — **no administrator rights required**.
+1. Download `TorTor-0.2.9-setup.exe` from the release page.
+2. Run it. It installs into `%LOCALAPPDATA%\TorTor\v0.2.9` — **no administrator rights required**.
    Your torrent list and settings live in `%LOCALAPPDATA%\TorTorData`, outside the install
    folder, so updating (or uninstalling) never deletes your history.
 3. Pick **Update** (recommended — keeps your torrents and settings), **Fresh install**
@@ -34,7 +34,7 @@ libtorrent.
 
 ### Portable (no installation)
 
-1. Download `TorTor-0.2.8-portable.zip`.
+1. Download `TorTor-0.2.9-portable.zip`.
 2. Extract it anywhere (a USB drive works).
 3. Run `tortor.exe` inside the folder.
 

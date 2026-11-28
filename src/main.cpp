@@ -56,7 +56,7 @@ int main(int argc, char** argv) {
     QApplication app(argc, argv);
     QCoreApplication::setApplicationName(QStringLiteral("TorTor"));
     QCoreApplication::setOrganizationName(QStringLiteral("TorTor"));
-    QCoreApplication::setApplicationVersion(QStringLiteral("0.2.8"));
+    QCoreApplication::setApplicationVersion(QStringLiteral("0.2.9"));
     tortor::common::migrateLegacyUserData();
     tortor::ui::theme::apply(app, true); // dark theme is the primary theme
 
