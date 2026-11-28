@@ -5,7 +5,7 @@ $qtBin = "C:\msys64\mingw64\bin"
 $env:PATH = "$qtBin;$env:PATH"
 
 $stage = Join-Path $root "build\package\portable\TorTor"
-$zip = Join-Path $root "build\package\TorTor-0.2.5-portable.zip"
+$zip = Join-Path $root "build\package\TorTor-0.2.6-portable.zip"
 $exe = Join-Path $root "build\gui\tortor.exe"
 
 if (-not (Test-Path $exe)) { throw "Build the GUI first: cmake --build build\gui" }

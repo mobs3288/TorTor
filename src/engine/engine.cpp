@@ -1431,15 +1431,20 @@ void Engine::processPeerData(quint64 peerId) {
                 return;
             }
             peer.requested = qMax(0, peer.requested - 1);
+            auto& torrent = d->torrents[peer.torrentIndex];
+            // A piece already verified by another peer is not needed. Late
+            // blocks for it must not be counted as fresh progress either.
+            if (pieceIndex < static_cast<quint32>(torrent.have.size()) &&
+                torrent.have[static_cast<int>(pieceIndex)]) {
+                requestBlocks(peerId);
+                continue;
+            }
             peer.pendingBlocks.insert(static_cast<int>(begin), blockData);
 
-            auto& torrent = d->torrents[peer.torrentIndex];
-            // The same block can arrive from several peers; count it only once.
+            // Track in-flight blocks for this piece only; actual progress is
+            // counted once the piece passes its hash check (below).
             auto& seen = torrent.receivedBlocks[static_cast<int>(pieceIndex)];
-            if (!seen.contains(static_cast<int>(begin))) {
-                seen.insert(static_cast<int>(begin));
-                torrent.info.downloaded += blockData.size();
-            }
+            seen.insert(static_cast<int>(begin));
             const int pieceLength = static_cast<int>(torrent.meta.pieceLength);
             const qint64 pieceStart = static_cast<qint64>(pieceIndex) * pieceLength;
             const int expectedLength = static_cast<int>(
@@ -1462,8 +1467,14 @@ void Engine::processPeerData(quint64 peerId) {
                 const QByteArray expected = QByteArray::fromStdString(
                     torrent.meta.pieceHashes[pieceIndex]);
                 if (digest == expected) {
+                    // Only a verified, written piece counts as progress. Counting
+                    // arriving blocks instead lets duplicates from newly
+                    // connected peers push `downloaded` past `size` early.
+                    if (!torrent.have[static_cast<int>(pieceIndex)]) {
+                        torrent.have[static_cast<int>(pieceIndex)] = true;
+                        torrent.info.downloaded += expectedLength;
+                    }
                     writeBlock(peer.torrentIndex, static_cast<int>(pieceIndex), 0, assembled);
-                    torrent.have[pieceIndex] = true;
                     broadcastHave(peer.torrentIndex, static_cast<int>(pieceIndex));
                     peer.piece = static_cast<int>(pieceIndex) + 1;
                     peer.nextOffset = 0;
@@ -1494,7 +1505,13 @@ void Engine::requestBlocks(quint64 peerId) {
 
     const auto& torrent = d->torrents[peer.torrentIndex];
     if (torrent.info.size > 0 && torrent.info.downloaded >= torrent.info.size) return;
-    if (peer.piece >= static_cast<int>(torrent.meta.pieceHashes.size())) return;
+    const int pieceCount = static_cast<int>(torrent.meta.pieceHashes.size());
+    // New peers start at piece 0; skip pieces another peer already verified.
+    while (peer.piece < pieceCount && peer.piece < torrent.have.size() &&
+           torrent.have[peer.piece]) {
+        ++peer.piece;
+    }
+    if (peer.piece >= pieceCount) return;
     constexpr int block = 16 * 1024;
     const int pieceLength = static_cast<int>(torrent.meta.pieceLength);
     const qint64 pieceStart = static_cast<qint64>(peer.piece) * pieceLength;
